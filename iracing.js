@@ -11,6 +11,10 @@ function decodeHtmlEntities(value) {
         .replace(/&#039;|&#39;/g, "'")
         .replace(/&quot;/g, '"')
         .replace(/&nbsp;/g, ' ')
+        .replace(/&#124;/g, '|')
+        .replace(/&#038;/g, '&')
+        .replace(/&#187;/g, '»')
+        .replace(/&#8211;/g, '–')
         .replace(/&#8217;/g, '’')
         .replace(/&#8216;/g, '‘')
         .replace(/&#8230;/g, '…')
@@ -62,10 +66,14 @@ async function publicarNoticiaIracing(guild, noticia) {
         };
     }
 
+    const description = noticia.description
+        ? `${noticia.description.slice(0, 200)}${noticia.description.length > 200 ? '...' : ''}`
+        : 'Clique para ler a notícia completa.';
+
     const embed = new EmbedBuilder()
         .setTitle(noticia.title)
         .setURL(noticia.link)
-        .setDescription(noticia.description ? noticia.description.slice(0, 2048) : 'Clique para ler a notícia completa.')
+        .setDescription(description)
         .setTimestamp(noticia.pubDate ? new Date(noticia.pubDate) : new Date())
         .setFooter({ text: 'iRacing News' });
 
@@ -134,7 +142,29 @@ async function verificarEPublicarNoticiasIracing(guild) {
     }
 }
 
+function obterStatusIRacing(guild) {
+    const config = getConfig(guild);
+    if (!config.canalNoticiasId) {
+        return {
+            sucesso: true,
+            mensagem: '⚠️ O canal de notícias do iRacing ainda não foi configurado. Use /configurar-iracing #canal para definir um canal.',
+        };
+    }
+
+    const canal = guild.channels.cache.get(config.canalNoticiasId);
+    const canalNome = canal ? `#${canal.name}` : `ID ${config.canalNoticiasId}`;
+    const ultimaNoticia = config.lastNewsLink
+        ? `Última notícia publicada: ${config.lastNewsLink}`
+        : 'Nenhuma notícia publicada ainda.';
+
+    return {
+        sucesso: true,
+        mensagem: `✅ O canal ${canalNome} está configurado para publicar notícias do iRacing.\n🕒 O bot verifica o feed a cada 15 minutos.\n${ultimaNoticia}`,
+    };
+}
+
 module.exports = {
     obterNoticiasIRacing,
     verificarEPublicarNoticiasIracing,
+    obterStatusIRacing,
 };

@@ -8,7 +8,7 @@ const {
     REST,
     Routes,
 } = require('discord.js');
-const { askOpenAI, interpretarIntencao } = require('./openai');
+const { askJarvis, interpretarIntencao } = require('./openai');
 const { executarAcao } = require('./actions');
 const { verificarEPublicarNoticiasIracing } = require('./iracing');
 const { setConfig } = require('./config');
@@ -114,15 +114,16 @@ client.on(Events.InteractionCreate, async (interaction) => {
 - \`/jarvis criar cargo moderador\`
 - \`/jarvis dar cargo @usuario moderador\`
 
-**Configuração de iRacing**:
-- \`/configurar-iracing #canal-noticias\`
-- \`/jarvis notícias do iracing\`
+**iRacing**:
+- /configurar-iracing #canal-noticias — define onde publicar as notícias
+- /jarvis notícias do iracing — traz a última notícia do feed
+- /jarvis o canal do iracing-channel está configurado? — verifica o canal e frequência de atualização
 
 **Conversa Normal**:
-- \`/jarvis explique o que é iRacing\`
-- \`/jarvis me diga uma frase motivacional\`
+- /jarvis explique o que é iRacing
+- /jarvis me diga uma frase motivacional
 
-💡 Fale naturalmente! O bot entende o que você quer dizer.`,
+💡 Use perguntas claras para status e notícias diferentes.`,
             ephemeral: true,
         });
         return;
@@ -186,7 +187,7 @@ client.on(Events.MessageCreate, async (message) => {
 
     try {
         await message.channel.sendTyping();
-        const answer = await askOpenAI(prompt);
+        const answer = await askJarvis(prompt);
 
         if (!answer) {
             await message.reply('Não consegui gerar uma resposta agora.');
@@ -195,7 +196,7 @@ client.on(Events.MessageCreate, async (message) => {
 
         await message.reply(answer);
     } catch (error) {
-        console.error('Erro ao chamar a OpenAI:', error);
+        console.error('Erro ao chamar o agente de IA:', error);
         await message.reply('Desculpe, tive um problema ao processar sua mensagem.');
     }
 });

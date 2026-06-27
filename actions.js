@@ -1,4 +1,4 @@
-const { obterNoticiasIRacing } = require('./iracing');
+const { obterNoticiasIRacing, obterStatusIRacing } = require('./iracing');
 
 async function criarCanal(guild, nome, descricao) {
     try {
@@ -71,6 +71,8 @@ async function executarAcao(intencao, guild, interaction) {
             return await darCargo(guild, intencao.usuario, intencao.cargo);
         case 'iracing_noticias':
             return await obterNoticiasIRacing(guild);
+        case 'iracing_status':
+            return await obterStatusIRacing(guild);
         case 'conversa':
             return { sucesso: true, mensagem: intencao.resposta };
         default:
